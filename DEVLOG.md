@@ -20,3 +20,23 @@
   `orca plugin validate` OK; fingerprint `263b4ce639125adcfef2da9f43f5caaa2e8d90fed7927292da27f4a1f23909c8`.
   Install on Orca desktop: `orca plugin install ngoclinh93qt/orca-bot-metrics --approve <fingerprint>`.
 - Next: on macOS: refresh gh scope, setup-github.sh, create 9 bots, setup-bots.sh.
+
+## 2026-12-30 — Fix-up after review
+
+- `tools/dev/verify.sh` now runs the real browser gate:
+  `celestia-luna-web/dev-tools/regression.py` (headless Playwright, zero
+  console errors). Verified: 25/25 passed, exit 0 (~60s).
+- `FACTORY_APP="chromium"` (was a folder name; QA loads index.html in
+  headless Chromium — no desktop app).
+- Bot Metrics plugin: still BLOCKED, not installed. `orca --version` is
+  1.4.312 (meets >=1.4.248), but `orca plugin install` returns
+  "Plugin installs are not available on this runtime" on this headless
+  runtime. Run in the desktop app:
+  `orca plugin install ngoclinh93qt/orca-bot-metrics` then
+  `orca plugin install ... --approve 263b4ce639125adcfef2da9f43f5caaa2e8d90fed7927292da27f4a1f23909c8`.
+- Factory tests on this host: 3 pass / 42 fail — root cause is platform:
+  git 2.25.1 lacks `git init -b` (used by every test fixture) and there is
+  no `lockf` (BSD). Suite targets macOS; not a per-test regression.
+  Re-run on macOS before relying on it.
+- Factory merged to `main` so `origin/main` (read by gate.sh/nhip.sh/
+  ledger.sh) carries it.
