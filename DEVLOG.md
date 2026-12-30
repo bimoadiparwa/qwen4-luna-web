@@ -1,0 +1,22 @@
+
+## 2026-12-30 — Orca Bot Factory setup (partial)
+
+- Repo: `bimoadiparwa/qwen4-luna-web` (SHA-1; old SHA-256 repo deleted/recreated
+  by owner). gh active account switched to `bimoadiparwa`.
+- Factory installed: `~/orca-bot-factory/install.sh --line dev .` (engine d80b22c).
+  Adapted: `factory/config.sh` (title, Asia/Jakarta, Indonesian, app=celestia-luna-web,
+  shared target off, VM image off, release-since today), `factory/stations.tsv`
+  (removed `codex:` from all chains — no Codex; dropped release/liaison stations).
+  Added `tools/dev/verify.sh`, `docs/product/GOALS.md`, `.github/ISSUE_TEMPLATE/factory.md`.
+  `bash tools/dev/verify.sh` → OK.
+- Known-broken / unverified (host is Linux, git 2.25.1, no `lockf`, no Codex):
+  factory test suite fails on `git init -b` (git 2.25) and `lockf` usage — suite
+  targets macOS. Not patched: factory is upstream-managed via update.sh.
+- `factory/bin/setup-github.sh` NOT run: active `gh` account lacks `project` scope
+  (`gh auth refresh -s project` needed) and branch protection needs a Mac/Orca flow.
+- Bots NOT created: Orca desktop GUI needed (Monica/Dinesh/…); `orca bot list` has none.
+- Bot Metrics plugin NOT installed: `orca plugin install` returns
+  "Plugin installs are not available on this runtime" (headless). Cloned and
+  `orca plugin validate` OK; fingerprint `263b4ce639125adcfef2da9f43f5caaa2e8d90fed7927292da27f4a1f23909c8`.
+  Install on Orca desktop: `orca plugin install ngoclinh93qt/orca-bot-metrics --approve <fingerprint>`.
+- Next: on macOS: refresh gh scope, setup-github.sh, create 9 bots, setup-bots.sh.
