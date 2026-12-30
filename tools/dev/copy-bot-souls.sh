@@ -9,8 +9,14 @@ set -uo pipefail
 SRC="${FACTORY_SOURCE:-$HOME/orca-bot-factory}"
 DEST="$HOME/.orca/bots"
 
-# bot name as shown by `orca bot list` -> source folder under $SRC/bots
+# bot name as shown by `orca bot list` -> bot home folder under $DEST
 declare -A MAP=(
+  [Monica]=monica [Richard]=richard [Gavin]=gavin [Erlich]=erlich
+  [Dinesh]=dinesh [Gilfoyle]=gilfoyle ["Big Head"]=big-head
+  [Laurie]=laurie [Jared]=jared
+)
+# bot name -> source folder under $SRC/bots (Monica's source is monicai)
+declare -A SRC_MAP=(
   [Monica]=monicai [Richard]=richard [Gavin]=gavin [Erlich]=erlich
   [Dinesh]=dinesh [Gilfoyle]=gilfoyle ["Big Head"]=big-head
   [Laurie]=laurie [Jared]=jared
@@ -19,12 +25,12 @@ declare -A MAP=(
 listed="$(orca bot list 2>/dev/null)"
 missing=0
 for name in "${!MAP[@]}"; do
-  src="$SRC/bots/${MAP[$name]}"
+  src="$SRC/bots/${SRC_MAP[$name]}"
   [ -f "$src/SOUL.md" ] || { echo "missing source: $src/SOUL.md"; missing=1; continue; }
   if ! grep -q "bot:$name" <<<"$listed"; then
     echo "skip $name: not registered (create in Orca GUI first)"; continue
   fi
-  # Bot home dir is the lowercase folder name, except Monica -> monicai.
+  # Bot home dir is the lowercase bot name; source folder for Monica is monicai.
   dir="${MAP[$name]}"
   mkdir -p "$DEST/$dir"
   cp "$src/SOUL.md" "$DEST/$dir/SOUL.md"

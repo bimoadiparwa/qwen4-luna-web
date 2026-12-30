@@ -102,3 +102,19 @@ and `lockf` is BSD-only. Fixed at the environment layer, factory untouched
   key_spend_cap_exceeded — CEO (omp) hit its spend cap, so the offer
   never happened. Owner creates the 9 bots directly in the Orca GUI
   (Bots -> Create), or re-hand-off to CEO once its quota resets.
+
+## 2026-12-30 — 9 bots registered; Nhịp live
+
+- All 9 factory bots registered in Orca (Monica, Richard, Gavin, Erlich,
+  Dinesh, Gilfoyle, Big Head, Laurie, Jared). Note: registered bot home
+  for Monica is `monica`, not the `monicai` source folder.
+- `tools/dev/copy-bot-souls.sh` run: SOUL.md + avatar + .claude/settings.json
+  copied for all 9; claudeMdExcludes set to /home/b.dwijaya/.claude/CLAUDE.md.
+  Stale hand-made ~/.orca/bots/monicai removed.
+- `ORCA=$(command -v orca) factory/bin/setup-bots.sh` -> "updated
+  qwen4-dev-test · Nhịp" + Watch. `orca automations list` shows both enabled.
+- Tick verified: `bash factory/bin/tick.sh` rc=1 (idle, no work — expected),
+  no new entries in .git/factory/nhip/error.log. The 05:52/05:56 errors
+  were pre-patch BSD `date -r` failures from the first Nhịp runs; the
+  tick now runs via the lockf shim. Remaining: Bot Metrics plugin
+  (desktop app only).
