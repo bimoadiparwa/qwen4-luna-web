@@ -118,3 +118,10 @@ and `lockf` is BSD-only. Fixed at the environment layer, factory untouched
   were pre-patch BSD `date -r` failures from the first Nhịp runs; the
   tick now runs via the lockf shim. Remaining: Bot Metrics plugin
   (desktop app only).
+
+## 2026-12-30 — Bot Metrics plugin installed
+
+Installed from the Orca desktop app (runtime here cannot install plugins):
+`ngoclinh93qt.bot-metrics 0.10.0  running  trusted-worker`
+(commit 29529639f868, approval kept). All 9 factory bots registered and
+Nhịp + Watch automations enabled. Setup complete.
