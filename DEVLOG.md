@@ -60,3 +60,26 @@ and `lockf` is BSD-only. Fixed at the environment layer, factory untouched
   Digest title renamed from the Puff default to "qwen4-luna-web · Factory digest".
 - Still pending: create 9 bots in Orca desktop, install Bot Metrics plugin
   (desktop app), then `factory/bin/setup-bots.sh`.
+
+## 2026-12-30 — Linux runtime hardening (no sudo needed)
+
+- `~/.local/bin/lockf`: BSD lockf(1) shim over flock; maps flock timeout
+  (exit 1) to BSD lockf's exit 75 (tick.sh:29, ship-release.sh:20,
+  disk-sweep.sh:35,65). Verified: held lock with -t 0 and -t 1 -> 75,
+  free lock runs command, rc propagates.
+- `~/.local/bin/git`: wrapper delegating to conda git 2.47.1 (system git
+  2.25.1 lacks --path-format). ~/.local/bin is already on PATH in
+  ~/.bashrc and ~/.profile, so Orca-spawned shells resolve git 2.47.
+- factory/bin/{tick,disk-sweep,bot-workspace}.sh: `/usr/bin/lockf` ->
+  `lockf` (PATH-resolved; update.sh will reintroduce the absolute path
+  on macOS installs, where /usr/bin/lockf exists natively).
+- Verified in a clean env (env -i, minimal PATH): tick.sh under a held
+  lock -> rc 1 (75 mapped); free -> rc 0.
+- Bot folders created in ~/.orca/bots/ with SOUL.md copied from
+  ~/orca-bot-factory/bots/. `orca bot list` does NOT show them: folder
+  presence != registered bot, and `orca bot create` only runs from a
+  bot's chat. Remaining: create the 9 bots in the Orca GUI, then
+  `ORCA=orca factory/bin/setup-bots.sh` (setup-bots.sh:10 defaults ORCA
+  to the macOS app path; override with the CLI on this host).
+- `orca plugin install` still fails on this runtime ("Plugin installs
+  are not available on this runtime"); desktop app needed.
