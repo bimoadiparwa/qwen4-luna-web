@@ -40,3 +40,23 @@
   Re-run on macOS before relying on it.
 - Factory merged to `main` so `origin/main` (read by gate.sh/nhip.sh/
   ledger.sh) carries it.
+
+## 2026-12-30 — setup-github.sh succeeded (Linux workarounds, no factory patches)
+
+Root cause of the earlier failure was the host, not the factory scripts:
+git 2.25.1 rejects `git rev-parse --path-format=absolute` (added in 2.31),
+and `lockf` is BSD-only. Fixed at the environment layer, factory untouched
+(update.sh would wipe bin/ patches anyway):
+- `conda install git=2.47` (conda-forge) → git 2.47.1 on PATH.
+- `~/.local/bin/lockf`: BSD lockf(1) shim over `flock` (-k/-t/-n/-x/-s).
+  Note: scripts hard-coding `/usr/bin/lockf` (tick.sh, bot-workspace.sh,
+  disk-sweep.sh) still fail — symlink /usr/bin/lockf on the Mac or run
+  Nhịp on macOS, where lockf is native.
+- `gh auth refresh -s project` (user ran it; active account bimoadiparwa
+  now has the project scope).
+- `factory/bin/setup-github.sh` → rc 0: 39 factory labels, Project #3
+  with Stage field, digest issue #1, branch protection on main
+  (required check: factory/checks, no force-push/deletion, admins exempt).
+  Digest title renamed from the Puff default to "qwen4-luna-web · Factory digest".
+- Still pending: create 9 bots in Orca desktop, install Bot Metrics plugin
+  (desktop app), then `factory/bin/setup-bots.sh`.
