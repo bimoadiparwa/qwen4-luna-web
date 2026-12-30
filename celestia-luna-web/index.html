@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Celestia Luna — Web Edition</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/",
+    "quarks.core": "./vendor/quarks.core.js",
+    "three.quarks": "./vendor/three.quarks.js",
+    "postprocessing": "./vendor/postprocessing.js",
+    "gsap": "./vendor/gsap.js",
+    "zzfx": "./vendor/ZzFX.js",
+    "howler": "./vendor/howler.js"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="game-canvas"></canvas>
+
+<!-- ============ TITLE SCREEN ============ -->
+<div id="title-screen" class="screen">
+  <div class="title-art">
+    <div class="title-moon"></div>
+    <h1 class="game-title">Celestia Luna</h1>
+    <p class="game-subtitle">~ a chibi harbor-town adventure ~</p>
+  </div>
+  <div class="title-buttons">
+    <button id="btn-new-game" class="btn btn-primary">New Game</button>
+    <button id="btn-continue" class="btn" disabled>Continue</button>
+  </div>
+  <div class="title-hint">
+    <p>WASD move &nbsp;·&nbsp; drag mouse to look &nbsp;·&nbsp; wheel zoom &nbsp;·&nbsp; Space jump</p>
+    <p>1–5 skills &nbsp;·&nbsp; click enemies to attack &nbsp;·&nbsp; click NPCs to talk</p>
+  </div>
+  <p class="title-foot">An original fan-inspired tribute. All assets procedurally generated.</p>
+</div>
+
+<!-- ============ CHARACTER CREATION ============ -->
+<div id="create-screen" class="screen hidden">
+  <div id="create-panel">
+    <h2>Forge Your Hero</h2>
+    <label class="field">
+      <span>Name</span>
+      <input id="inp-name" type="text" maxlength="14" placeholder="Hero" value="Hero">
+    </label>
+
+    <div class="field">
+      <span>Race <em id="race-bonus"></em></span>
+      <div class="card-row" id="race-row">
+        <button class="pick-card" data-race="human"><b>Human</b><i>+5% crit</i></button>
+        <button class="pick-card" data-race="elf"><b>Elf</b><i>+6% dodge</i></button>
+        <button class="pick-card" data-race="majin"><b>Majin</b><i>+10% speed</i></button>
+      </div>
+    </div>
+
+    <div class="field">
+      <span>Class <em id="class-bonus"></em></span>
+      <div class="card-row" id="class-row">
+        <button class="pick-card" data-class="fighter"><b>Fighter</b><i>blade &amp; vigor</i></button>
+        <button class="pick-card" data-class="rogue"><b>Rogue</b><i>fang &amp; fleetness</i></button>
+        <button class="pick-card" data-class="mage"><b>Mage</b><i>ember &amp; mercy</i></button>
+      </div>
+    </div>
+
+    <div class="field">
+      <span>Appearance</span>
+      <div id="hair-row" class="swatch-row"></div>
+    </div>
+
+    <div id="stat-preview"></div>
+    <div class="create-buttons">
+      <button id="btn-back-title" class="btn">Back</button>
+      <button id="btn-start" class="btn btn-primary">Set Sail</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ HUD ============ -->
+<div id="hud" class="hidden">
+  <!-- top-left: vitals -->
+  <div id="vitals">
+    <div id="nameplate-hud"><span id="hud-name">Hero</span> <span id="hud-level">Lv 1</span> <span id="hud-job"></span></div>
+    <div class="bar hp"><div class="bar-fill" id="hp-fill"></div><span class="bar-text" id="hp-text"></span></div>
+    <div class="bar mp"><div class="bar-fill" id="mp-fill"></div><span class="bar-text" id="mp-text"></span></div>
+    <div class="bar exp"><div class="bar-fill" id="exp-fill"></div><span class="bar-text" id="exp-text"></span></div>
+    <div id="gold-row"><span class="coin"></span><span id="gold-text">0</span> gold</div>
+  </div>
+
+  <!-- top-right: minimap only (quest tracker moved top-left, under vitals,
+       so it never covers NPC nameplates at the default spawn camera) -->
+  <div id="map-col">
+    <canvas id="minimap" width="170" height="170"></canvas>
+  </div>
+
+  <!-- top-left: quest tracker, below the vitals panel -->
+  <div id="quest-tracker" class="hidden">
+    <div id="qt-title"></div>
+    <div id="qt-obj"></div>
+    <div id="qt-progress"></div>
+  </div>
+
+  <!-- bottom-left: chat -->
+  <div id="chat-box">
+    <div id="chat-log"></div>
+    <input id="chat-input" type="text" maxlength="80" class="hidden" placeholder="Press Enter to chat…">
+  </div>
+
+  <!-- bottom-center: hotbar -->
+  <div id="hotbar"></div>
+
+  <!-- proximity talk prompt: shown when an NPC is in F range -->
+  <div id="talk-prompt" class="hidden"><b>F</b> — Talk</div>
+
+  <!-- top-center: toasts -->
+  <div id="toasts"></div>
+
+  <!-- settings -->
+  <button id="btn-settings" class="icon-btn" title="Settings">⚙</button>
+  <div id="settings-modal" class="modal hidden">
+    <div class="modal-box">
+      <h3>Settings</h3>
+      <label><input type="checkbox" id="set-shadows" checked> Shadows</label>
+      <label><input type="checkbox" id="set-sound" checked> Sound</label>
+      <label><input type="checkbox" id="set-nums" checked> Damage numbers</label>
+      <label><input type="checkbox" id="set-music" checked> Music</label>
+      <label>Quality <select id="set-quality"><option value="high">High (bloom)</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
+      <button id="btn-close-settings" class="btn">Close</button>
+      <button id="btn-reset-save" class="btn btn-danger">Delete save &amp; restart</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ NPC DIALOG ============ -->
+<div id="dialog" class="hidden">
+  <div id="dialog-box">
+    <div id="dialog-name"></div>
+    <div id="dialog-text"></div>
+    <div id="dialog-buttons"></div>
+  </div>
+</div>
+
+<!-- ============ JOB ADVANCEMENT ============ -->
+<div id="job-modal" class="modal hidden">
+  <div class="modal-box job-box">
+    <h3>Job Advancement</h3>
+    <p id="job-blurb"></p>
+    <div id="job-choices"></div>
+  </div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

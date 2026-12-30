@@ -1,0 +1,29 @@
+Celestia Luna regression report — 2026-12-30 10:06:31
+URL: http://127.0.0.1:39055/  (python3 -m http.server, SwiftShader)
+Result: 25/25 passed
+
+PASS  title screen visible  
+PASS  Continue disabled on fresh profile  
+PASS  enters play as Fighter level 1  level=1 gold=0 pos={'x': 0, 'z': 8, 'y': 0}
+PASS  WASD movement moves player  {'x': 0, 'z': 8, 'y': 0} -> {'x': -3.259310910912912e-16, 'z': 9.072470000000001, 'y': 0}
+PASS  chat posts message and closes input  line=True input_hidden=True
+PASS  jump raises and lands  max_y=2.138 landed_y=0
+PASS  skill cast spends MP and starts cooldown  mp 30 -> 28.375 cds[0]=1.0499999999999998
+PASS  MP regenerates  mp 28.375 -> 30
+PASS  Rhea dialog offers Accept q1  dialog buttons
+PASS  q1 accepted (stage 1)  stage=1
+PASS  Miran dialog offers Complete q1  
+PASS  q1 complete, q2 active (stage 2)  stage=2 kills=0
+PASS  killAllSlimes registers >=5 quest kills (q2)  kills=6 stage=2 gold=141 level=4
+PASS  Miran dialog offers Complete q2  
+PASS  q2 complete, q3 active (stage 3)  stage=3
+PASS  Rhea dialog offers Complete q3  
+PASS  q3 complete, chainDone (stage 4)  stage=4 chainDone=True gold=301 level=6
+PASS  giveExp reaches level >=5  level=67
+PASS  Rhea dialog offers job advancement  
+PASS  job advanced to warrior  job=warrior
+PASS  Continue enabled after save  
+PASS  Continue restores level/gold/quest/job exactly  before={'level': 67, 'gold': 301, 'questStage': 4, 'chainDone': True, 'job': 'warrior'} after={'level': 67, 'gold': 301, 'questStage': 4, 'chainDone': True, 'job': 'warrior'}
+PASS  Continue restores position  {'x': -11, 'z': 6, 'y': 0} -> {'x': -11, 'z': 6, 'y': 0}
+PASS  render info available  draw calls=1 tris=1
+PASS  zero console errors for whole run  
