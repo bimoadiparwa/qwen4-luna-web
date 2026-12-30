@@ -31,7 +31,7 @@ mode="${1:-}"
 N="$STATE_DIR/nhip"; mkdir -p "$N"
 [ "${FACTORY_DISK_SWEEP:-1}" != 0 ] && [ ! -f "$N/disk-sweep-off" ] || exit 0
 if [ -z "${DISK_SWEEP_LOCKED:-}" ]; then # one sweep at a time; another one running → nothing to do
-	DISK_SWEEP_LOCKED=1 /usr/bin/lockf -k -t 0 "$N/disk-sweep.lock" bash "$0" "$@" 2>/dev/null
+	DISK_SWEEP_LOCKED=1 lockf -k -t 0 "$N/disk-sweep.lock" bash "$0" "$@" 2>/dev/null
 	rc=$?; [ "$rc" -eq 75 ] && exit 0; exit "$rc"
 fi
 
@@ -145,7 +145,7 @@ done
 held="$(for l in "$M"-wt/*/"$TN"; do if [ -L "$l" ]; then readlink "$l"; fi; done)"
 empty_slot() { # slot station → empty it while holding the lock runs take a slot under (pool.<n>: .pool.lock; lockf exits 75 when a run holds it)
 	# Under the lock, check again that no worktree took it since the list above was read.
-	/usr/bin/lockf -k -t 0 "$TARGETS/.$2.lock" bash -c 'for l in "$2"-wt/*/"$3"; do [ "$(readlink "$l" 2>/dev/null)" != "$1" ] || exit 0; done
+	lockf -k -t 0 "$TARGETS/.$2.lock" bash -c 'for l in "$2"-wt/*/"$3"; do [ "$(readlink "$l" 2>/dev/null)" != "$1" ] || exit 0; done
 		find "$1" -mindepth 1 -maxdepth 1 -exec rm -rf {} +' _ "$1" "$M" "$TN"
 }
 for s in "$TARGETS"/*/; do

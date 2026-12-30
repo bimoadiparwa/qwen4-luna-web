@@ -63,7 +63,7 @@ git -C "$FACTORY_MAIN_CHECKOUT" worktree add -q --detach "$dir" "origin/$FACTORY
 if [ -n "${FACTORY_SHARED_TARGET:-}" ]; then
 	targets="${FACTORY_MAIN_CHECKOUT}-wt/.targets"
 	mkdir -p "$targets"
-	/usr/bin/lockf -k -t 600 "$targets/.pool.lock" bash "$(dirname "$0")/build-slot.sh" "$dir" >&2 ||
+	lockf -k -t 600 "$targets/.pool.lock" bash "$(dirname "$0")/build-slot.sh" "$dir" >&2 ||
 		echo "factory: warning: no build slot for $dir (it builds in the worktree's own $FACTORY_SHARED_TARGET/)" >&2
 fi
 echo "$dir"

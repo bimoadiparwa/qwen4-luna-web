@@ -24,7 +24,7 @@ N="$STATE_DIR/nhip"; mkdir -p "$N"
 export TICK_T0="${TICK_T0:-$(date +%s)}"
 if [ -z "${TICK_LOCKED:-}" ]; then # one tick at a time; if another tick holds the lock, stop quietly
 	w=0; [ "${1:-}" != --seed ] || w=30 # --seed (setup-bots.sh) waits for a running tick to finish
-	rc=0; TICK_LOCKED=1 /usr/bin/lockf -k -t "$w" "$N/tick.lock" "$0" "$@" 2>/dev/null || rc=$?
+	rc=0; TICK_LOCKED=1 lockf -k -t "$w" "$N/tick.lock" "$0" "$@" 2>/dev/null || rc=$?
 	TICK_DONE=1 # the locked tick's verdict, or 75: another tick holds the lock
 	[ "$rc" -eq 75 ] && exit 1
 	exit "$rc"
@@ -195,7 +195,7 @@ station() { # one station: precheck → machine slot → create → lease → .s
 		# shellcheck disable=SC2086
 		set -- $task
 		[ -x "$B/$1" ] || [ -f "$B/$1" ] || { alarm "station $k: script $1 not found in $B"; return 0; }
-		(cd / && nohup /usr/bin/lockf -k -t 0 "$N/$k.run.lock" bash "$B/$1" "${@:2}" >>"$N/$k.log" 2>&1 </dev/null &)
+		(cd / && nohup lockf -k -t 0 "$N/$k.run.lock" bash "$B/$1" "${@:2}" >>"$N/$k.log" 2>&1 </dev/null &)
 		put "$N/$k.slot" "$s"; rm -f "$N/$k.wait"
 		log_run nhip "$k" dispatched 0 "script $task"
 		return 0
