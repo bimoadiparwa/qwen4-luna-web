@@ -83,3 +83,22 @@ and `lockf` is BSD-only. Fixed at the environment layer, factory untouched
   to the macOS app path; override with the CLI on this host).
 - `orca plugin install` still fails on this runtime ("Plugin installs
   are not available on this runtime"); desktop app needed.
+
+## 2026-12-30 — Bot creation handoff (folders alone are not registration)
+
+- `tools/dev/copy-bot-souls.sh`: after the 9 bots are registered in Orca,
+  copies SOUL.md (+ avatar) from ~/orca-bot-factory/bots/ and
+  bots/claude-settings.json into each bot home. Tested: all 9 skipped
+  (not registered), exit 0.
+- Handed off to bot:CEO (msg_50c83be71836) to offer Create-bot cards for
+  Monica/Richard/Gavin/Erlich/Dinesh/Gilfoyle/Big Head/Laurie/Jared.
+  The owner must accept each card in the GUI; `orca bot create` from an
+  owner terminal is rejected ("Run this from a bot's chat").
+- Next: once `orca bot list` shows all 9 -> run copy-bot-souls.sh,
+  edit each .claude/settings.json claudeMdExcludes, then
+  `ORCA=$(command -v orca) factory/bin/setup-bots.sh` and verify
+  `orca automations list` shows "<project> · Nhịp".
+- CEO handoff FAILED (run_3db7cb3b5db7): 402 insufficient_quota,
+  key_spend_cap_exceeded — CEO (omp) hit its spend cap, so the offer
+  never happened. Owner creates the 9 bots directly in the Orca GUI
+  (Bots -> Create), or re-hand-off to CEO once its quota resets.
