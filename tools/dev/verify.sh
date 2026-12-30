@@ -25,4 +25,7 @@ PY
 # 3. Python dev-tools compile (they are the project's test harness).
 python3 -m py_compile celestia-luna-web/*.py celestia-luna-web/dev-tools/*.py
 
+# 4. Real browser gate (AGENTS.md): headless Playwright, zero console errors.
+python3 celestia-luna-web/dev-tools/regression.py
+
 echo "verify: OK"
